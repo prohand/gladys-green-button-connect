@@ -1,41 +1,65 @@
 // -----------------------------------------------------------------------------
-// Scene actions (SDK v0.14+, Gladys 5.1+).
-//
-// A scene action is an OPERATION a scene author places in a scene, with
-// parameters and a result: "identify this device", "take a snapshot", "clean
-// these rooms". Each one is declared in the manifest `scene_actions` field
-// (key, label, `fields` in the config_schema grammar, scalar `outputs`) and
-// handled here, keyed by that same `key`; index.js registers every entry with
+// Scene actions (manifest `scene_actions`), registered by index.js with
 // `gladys.onSceneAction(key, ...)`.
 //
-// Scene TRIGGERS are the other direction ("this happened"): they are fired by
-// the device that observes the event, see src/devices/motionSensor.js.
+//   - sync_now        : read the utility now, return what was published;
+//   - get_consumption : the last complete day of a meter, for a notification
+//                       ("yesterday: 23.4 kWh") or a condition.
 //
-// The rules that matter:
-//   - `fields` arrive RESOLVED: scene variables substituted, defaults applied,
-//     validated by the core; a `"source": "devices"` field is the chosen
-//     device external_id;
-//   - resolve an object of the declared `outputs` (scalars only), readable by
-//     the following actions of the scene, or `undefined` for none. Keys not
-//     declared in the manifest are dropped by the core;
-//   - throwing fails THIS action only: the scene logs it and continues. A
-//     scene action is never a condition: return an output and let the scene
-//     author gate on it;
-//   - never fire a scene event as a consequence of a received action: a scene
-//     bound to that event would loop through the integration.
+// `fields` arrive resolved and validated by the core. Throwing fails the
+// action only. No scene event is fired as a consequence of an action
+// received here, except by the synchronization itself (new data really
+// arrived), which is the very event the trigger describes.
 // -----------------------------------------------------------------------------
 
 import { createLogger } from '@gladysassistant/integration-sdk';
-import { signalDevice } from './devices/index.js';
+import { findMeterByDevice } from './devices/index.js';
 
 const logger = createLogger({ name: 'scenes' });
 
+/** The meter a field designates, or the only/first one when left empty. */
+export function resolveMeter(gladys, service, deviceExternalId) {
+  const meters = service.meters();
+  if (deviceExternalId) {
+    const meter = findMeterByDevice(gladys, meters, deviceExternalId);
+    if (!meter) {
+      throw new Error(`Unknown Green Button meter: ${deviceExternalId}`);
+    }
+    return meter;
+  }
+  if (meters.length === 0) {
+    throw new Error('No Green Button meter yet: synchronize first.');
+  }
+  return meters[0];
+}
+
 export const SCENE_ACTIONS = {
-  // The ack is awaited under the action's `timeout_seconds` (15 s in the
-  // manifest), counted from the moment the scene reaches the action.
-  async identify_device(gladys, { fields, config }) {
-    logger.info(`Scene action identify_device <- ${fields.device}`);
-    const signalled = await signalDevice(gladys, fields.device, config);
-    return { signalled };
+  async sync_now(_gladys, { service }) {
+    logger.info('Scene action sync_now');
+    const result = await service.sync();
+    const ends = service
+      .meters()
+      .map((meter) => service.summary(meter.id)?.lastReadingEnd)
+      .filter(Number.isFinite);
+    return {
+      meters: result.meters,
+      intervals: result.intervals,
+      last_reading: ends.length ? new Date(Math.max(...ends) * 1000).toISOString() : '',
+    };
+  },
+
+  async get_consumption(gladys, { fields, service }) {
+    logger.info(`Scene action get_consumption <- ${fields.device ?? '(first meter)'}`);
+    const meter = resolveMeter(gladys, service, fields.device);
+    const summary = service.summary(meter.id);
+    return {
+      date: summary?.lastDay?.date ?? '',
+      kwh: summary?.lastDay?.kwh ?? 0,
+      cost: summary?.lastDay?.cost ?? 0,
+      week_kwh: summary?.lastWeekKwh ?? 0,
+      last_reading: summary?.lastReadingEnd
+        ? new Date(summary.lastReadingEnd * 1000).toISOString()
+        : '',
+    };
   },
 };

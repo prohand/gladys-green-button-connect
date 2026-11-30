@@ -17,7 +17,7 @@ Include, when you can:
 
 - the version of the integration and of Gladys;
 - what an attacker can do, and the steps to reproduce it;
-- the log lines that help (remove tokens, passwords and addresses first).
+- the log lines that help (remove tokens, client secrets and addresses first).
 
 The fix ships as a new version of the integration, and the advisory is published
 once users can update.
@@ -28,4 +28,9 @@ In scope: the code of this repository and the Docker image it publishes.
 
 Out of scope: Gladys Assistant itself (report to
 [GladysAssistant/Gladys](https://github.com/GladysAssistant/Gladys/security)) and
-the third-party services and APIs this integration talks to.
+the third-party services this integration talks to (the Green Button servers of
+the utilities: report to the utility).
+
+The integration handles the OAuth client secret and the access tokens of your
+utility account: a leak of them in the logs, the error messages or the files
+under `/data` is in scope.
