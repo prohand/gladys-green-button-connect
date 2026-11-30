@@ -13,5 +13,21 @@ the notes of the version's GitHub Release.
 ### Added
 
 - First version of the Green Button Connect integration, created from the Gladys JavaScript template.
+- Green Button Connect My Data: OAuth 2.0 "Connect" button (authorization code, token refresh), or a manual access token and subscription URL.
+- Reading of the ESPI (NAESB REQ.21) Atom feed: one device per electricity meter, with a 30-minute or daily consumption feature fed with dated intervals (`publishEnergyConsumption`), priced by Gladys with the user's energy contract.
+- Scheduled synchronization (every 6 hours by default) with a configurable history import, and a "Synchronize now" button with a backfill window.
+- Scene triggers `new_consumption_data`, `daily_threshold_exceeded` and `connection_lost`.
+- Scene actions `sync_now` and `get_consumption`.
+- Dashboard widget `consumption_overview`: last day, last 7 days, cost, daily bars, freshness and a refresh button.
+- Documentation in English, French, German and Spanish, and a dedicated cover image.
+
+### Changed
+
+- `@gladysassistant/integration-sdk` checked at its latest version (0.16.1).
+- The manifest targets the United States and Canada (`countries`), the cloud transport only, and requires Gladys 5.3.0.
+
+### Removed
+
+- The example devices, the Open-Meteo weather driver and the demo scene trigger, scene action and widget of the template.
 
 [Unreleased]: https://github.com/prohand/gladys-green-button-connect/commits/main

@@ -3,177 +3,663 @@
   "type": "device",
   "name": "Green Button Connect",
   "description": {
-    "en": "Standard de téléchargement des consommations (PG&E, SCE, SDG&E, Toronto Hydro, Hydro One…)",
-    "fr": "Intégration Green Button Connect pour Gladys Assistant.",
-    "de": "Green Button Connect-Integration für Gladys Assistant.",
-    "es": "Integración de Green Button Connect para Gladys Assistant."
+    "en": "Imports your electricity use from Green Button utilities (PG&E, SCE, SDG&E, Hydro One…)",
+    "fr": "Importe votre consommation d’électricité Green Button (PG&E, SCE, SDG&E, Hydro One…)",
+    "de": "Importiert Ihren Stromverbrauch über Green Button (PG&E, SCE, SDG&E, Hydro One…)",
+    "es": "Importa su consumo eléctrico de compañías Green Button (PG&E, SCE, SDG&E, Hydro One…)"
   },
   "version": "1.0.0",
   "docker_image": "ghcr.io/prohand/gladys-green-button-connect:1.0.0",
-  "gladys_version": ">=5.1.0",
+  "gladys_version": ">=5.3.0",
   "cover_image": "https://raw.githubusercontent.com/prohand/gladys-green-button-connect/main/cover.png",
   "categories": ["energy"],
-  "transports": ["local", "cloud"],
+  "keywords": [
+    "green button",
+    "connect my data",
+    "espi",
+    "pg&e",
+    "sce",
+    "sdg&e",
+    "toronto hydro",
+    "hydro one",
+    "smart meter"
+  ],
+  "countries": ["US", "CA"],
+  "transports": ["cloud"],
   "config_schema": [
     {
       "key": "intro",
       "type": "section",
-      "label": { "en": "Getting started", "fr": "Pour commencer" },
+      "label": {
+        "en": "Register Gladys with your utility",
+        "fr": "Enregistrer Gladys auprès de votre fournisseur",
+        "de": "Gladys bei Ihrem Versorger registrieren",
+        "es": "Registrar Gladys en su compañía"
+      },
       "description": {
-        "en": "The demo weather station reads real data from the free Open-Meteo API: pick the coordinates to observe. No account, no API key.",
-        "fr": "La station météo de démonstration lit de vraies données via l'API gratuite Open-Meteo : choisissez les coordonnées à observer. Pas de compte, pas de clé d'API."
+        "en": "Green Button Connect My Data lets your utility send your meter readings to an application you authorize. Register Gladys as a third-party application on the utility's Green Button portal: it gives you a client ID, a client secret, the authorization and token URLs and the scope. When you click \"Connect\", the authorization page shows the redirect address of Gladys in its redirect_uri parameter: it is the one to register with the utility.",
+        "fr": "Green Button Connect My Data permet à votre fournisseur d'envoyer vos relevés de compteur à une application que vous autorisez. Enregistrez Gladys comme application tierce sur le portail Green Button du fournisseur : il vous donne un identifiant client, un secret client, les URL d'autorisation et de jeton et le scope. Quand vous cliquez sur « Connecter », la page d'autorisation montre l'adresse de retour de Gladys dans son paramètre redirect_uri : c'est celle à déclarer au fournisseur.",
+        "de": "Mit Green Button Connect My Data sendet Ihr Versorger Ihre Zählerstände an eine von Ihnen autorisierte Anwendung. Registrieren Sie Gladys als Drittanwendung im Green-Button-Portal des Versorgers: Sie erhalten eine Client-ID, ein Client-Secret, die Autorisierungs- und Token-URL und den Scope. Wenn Sie auf „Verbinden“ klicken, zeigt die Autorisierungsseite die Rückleitungsadresse von Gladys im Parameter redirect_uri: Diese ist beim Versorger einzutragen.",
+        "es": "Green Button Connect My Data permite que su compañía envíe las lecturas de su contador a una aplicación que usted autoriza. Registre Gladys como aplicación de terceros en el portal Green Button de la compañía: le dará un ID de cliente, un secreto de cliente, las URL de autorización y de token y el scope. Al pulsar «Conectar», la página de autorización muestra la dirección de retorno de Gladys en su parámetro redirect_uri: es la que debe registrar en la compañía."
       },
       "links": [
         {
-          "url": "https://open-meteo.com/en/docs",
-          "label": { "en": "Open-Meteo documentation", "fr": "Documentation Open-Meteo" }
+          "url": "https://www.greenbuttonalliance.org/",
+          "label": {
+            "en": "Green Button Alliance",
+            "fr": "Green Button Alliance",
+            "de": "Green Button Alliance",
+            "es": "Green Button Alliance"
+          }
         }
       ]
     },
     {
-      "key": "latitude",
-      "type": "number",
-      "label": { "en": "Latitude", "fr": "Latitude" },
-      "description": {
-        "en": "Latitude used for the demo weather sensor.",
-        "fr": "Latitude utilisée par le capteur météo de démonstration."
+      "key": "authorization_url",
+      "type": "string",
+      "label": {
+        "en": "Authorization URL",
+        "fr": "URL d'autorisation",
+        "de": "Autorisierungs-URL",
+        "es": "URL de autorización"
       },
-      "placeholder": { "en": "e.g. 48.8566", "fr": "ex. 48.8566" },
-      "required": true,
-      "default": 48.8566,
-      "min": -90,
-      "max": 90
+      "description": {
+        "en": "OAuth 2.0 authorization endpoint of the utility's Data Custodian.",
+        "fr": "Point d'autorisation OAuth 2.0 du Data Custodian du fournisseur.",
+        "de": "OAuth-2.0-Autorisierungsendpunkt des Data Custodian des Versorgers.",
+        "es": "Punto de autorización OAuth 2.0 del Data Custodian de la compañía."
+      },
+      "placeholder": {
+        "en": "https://utility.example/oauth/authorize",
+        "fr": "https://fournisseur.example/oauth/authorize",
+        "de": "https://versorger.example/oauth/authorize",
+        "es": "https://compania.example/oauth/authorize"
+      },
+      "required": false
     },
     {
-      "key": "longitude",
-      "type": "number",
-      "label": { "en": "Longitude", "fr": "Longitude" },
-      "description": {
-        "en": "Longitude used for the demo weather sensor.",
-        "fr": "Longitude utilisée par le capteur météo de démonstration."
+      "key": "token_url",
+      "type": "string",
+      "label": {
+        "en": "Token URL",
+        "fr": "URL de jeton",
+        "de": "Token-URL",
+        "es": "URL de token"
       },
-      "placeholder": { "en": "e.g. 2.3522", "fr": "ex. 2.3522" },
-      "required": true,
-      "default": 2.3522,
-      "min": -180,
-      "max": 180
+      "description": {
+        "en": "OAuth 2.0 token endpoint of the utility's Data Custodian.",
+        "fr": "Point de jeton OAuth 2.0 du Data Custodian du fournisseur.",
+        "de": "OAuth-2.0-Token-Endpunkt des Data Custodian des Versorgers.",
+        "es": "Punto de token OAuth 2.0 del Data Custodian de la compañía."
+      },
+      "placeholder": {
+        "en": "https://utility.example/oauth/token",
+        "fr": "https://fournisseur.example/oauth/token",
+        "de": "https://versorger.example/oauth/token",
+        "es": "https://compania.example/oauth/token"
+      },
+      "required": false
     },
     {
-      "key": "unit",
-      "type": "select",
-      "label": { "en": "Temperature unit", "fr": "Unité de température" },
+      "key": "client_id",
+      "type": "string",
+      "label": {
+        "en": "Client ID",
+        "fr": "Identifiant client",
+        "de": "Client-ID",
+        "es": "ID de cliente"
+      },
+      "required": false
+    },
+    {
+      "key": "client_secret",
+      "type": "secret",
+      "label": {
+        "en": "Client secret",
+        "fr": "Secret client",
+        "de": "Client-Secret",
+        "es": "Secreto de cliente"
+      },
+      "required": false
+    },
+    {
+      "key": "scope",
+      "type": "string",
+      "label": {
+        "en": "Scope",
+        "fr": "Scope",
+        "de": "Scope",
+        "es": "Scope"
+      },
+      "description": {
+        "en": "The Green Button scope given at registration (function blocks, interval, history).",
+        "fr": "Le scope Green Button donné à l'enregistrement (blocs fonctionnels, intervalle, historique).",
+        "de": "Der bei der Registrierung erhaltene Green-Button-Scope (Funktionsblöcke, Intervall, Historie).",
+        "es": "El scope Green Button dado en el registro (bloques funcionales, intervalo, historial)."
+      },
+      "placeholder": {
+        "en": "FB=1_3_4_5_13_14_39;IntervalDuration=900;BlockDuration=1440;HistoryLength=34128000",
+        "fr": "FB=1_3_4_5_13_14_39;IntervalDuration=900;BlockDuration=1440;HistoryLength=34128000",
+        "de": "FB=1_3_4_5_13_14_39;IntervalDuration=900;BlockDuration=1440;HistoryLength=34128000",
+        "es": "FB=1_3_4_5_13_14_39;IntervalDuration=900;BlockDuration=1440;HistoryLength=34128000"
+      },
+      "required": false
+    },
+    {
+      "key": "account",
+      "type": "oauth2",
+      "label": {
+        "en": "Utility account",
+        "fr": "Compte du fournisseur",
+        "de": "Konto beim Versorger",
+        "es": "Cuenta de la compañía"
+      },
+      "description": {
+        "en": "Save the fields above first, then connect and authorize Gladys on the utility's site.",
+        "fr": "Enregistrez d'abord les champs ci-dessus, puis connectez-vous et autorisez Gladys sur le site du fournisseur.",
+        "de": "Speichern Sie zuerst die Felder oben, verbinden Sie sich dann und autorisieren Sie Gladys auf der Seite des Versorgers.",
+        "es": "Guarde primero los campos de arriba, luego conéctese y autorice Gladys en el sitio de la compañía."
+      }
+    },
+    {
+      "key": "manual",
+      "type": "section",
+      "label": {
+        "en": "Without the Connect button",
+        "fr": "Sans le bouton Connecter",
+        "de": "Ohne die Schaltfläche Verbinden",
+        "es": "Sin el botón Conectar"
+      },
+      "description": {
+        "en": "Some utilities and Green Button data hubs hand out an access token and a subscription URL directly. Fill them in here instead of connecting. The subscription URL also overrides the one the utility returns on connection.",
+        "fr": "Certains fournisseurs et agrégateurs Green Button remettent directement un jeton d'accès et une URL d'abonnement. Saisissez-les ici au lieu de vous connecter. L'URL d'abonnement remplace aussi celle que le fournisseur renvoie à la connexion.",
+        "de": "Manche Versorger und Green-Button-Datendienste geben ein Zugriffstoken und eine Abonnement-URL direkt aus. Tragen Sie sie hier ein, statt sich zu verbinden. Die Abonnement-URL ersetzt auch die, die der Versorger bei der Verbindung zurückgibt.",
+        "es": "Algunas compañías y agregadores Green Button entregan directamente un token de acceso y una URL de suscripción. Introdúzcalos aquí en lugar de conectarse. La URL de suscripción también sustituye a la que devuelve la compañía al conectarse."
+      }
+    },
+    {
+      "key": "resource_uri",
+      "type": "string",
+      "label": {
+        "en": "Subscription URL",
+        "fr": "URL d'abonnement",
+        "de": "Abonnement-URL",
+        "es": "URL de suscripción"
+      },
+      "placeholder": {
+        "en": "https://utility.example/espi/1_1/resource/Batch/Subscription/12345",
+        "fr": "https://fournisseur.example/espi/1_1/resource/Batch/Subscription/12345",
+        "de": "https://versorger.example/espi/1_1/resource/Batch/Subscription/12345",
+        "es": "https://compania.example/espi/1_1/resource/Batch/Subscription/12345"
+      },
+      "required": false
+    },
+    {
+      "key": "manual_access_token",
+      "type": "secret",
+      "label": {
+        "en": "Access token",
+        "fr": "Jeton d'accès",
+        "de": "Zugriffstoken",
+        "es": "Token de acceso"
+      },
+      "required": false
+    },
+    {
+      "key": "sync",
+      "type": "section",
+      "label": {
+        "en": "Synchronization",
+        "fr": "Synchronisation",
+        "de": "Synchronisierung",
+        "es": "Sincronización"
+      },
+      "description": {
+        "en": "Utilities publish the readings hours or days late: the integration reads them on a schedule and dates every interval.",
+        "fr": "Les fournisseurs publient les relevés avec des heures ou des jours de retard : l'intégration les lit à intervalle régulier et date chaque intervalle.",
+        "de": "Versorger veröffentlichen die Zählerstände Stunden oder Tage später: Die Integration liest sie regelmäßig und datiert jedes Intervall.",
+        "es": "Las compañías publican las lecturas con horas o días de retraso: la integración las lee periódicamente y fecha cada intervalo."
+      }
+    },
+    {
+      "key": "history_days",
+      "type": "number",
+      "label": {
+        "en": "History to import (days)",
+        "fr": "Historique à importer (jours)",
+        "de": "Zu importierende Historie (Tage)",
+        "es": "Historial a importar (días)"
+      },
+      "description": {
+        "en": "Read on the first synchronization and when a meter is added.",
+        "fr": "Lu à la première synchronisation et à l'ajout d'un compteur.",
+        "de": "Wird bei der ersten Synchronisierung und beim Hinzufügen eines Zählers gelesen.",
+        "es": "Se lee en la primera sincronización y al añadir un contador."
+      },
       "required": false,
-      "default": "celsius",
-      "options": [
-        { "value": "celsius", "label": { "en": "Celsius", "fr": "Celsius" } },
-        { "value": "fahrenheit", "label": { "en": "Fahrenheit", "fr": "Fahrenheit" } }
-      ]
+      "default": 30,
+      "min": 1,
+      "max": 365
     },
     {
-      "key": "poll_frequency",
+      "key": "sync_interval_hours",
       "type": "number",
-      "label": { "en": "Refresh interval (s)", "fr": "Intervalle de rafraîchissement (s)" },
-      "description": {
-        "en": "How often sensors are polled, in seconds (one minute minimum).",
-        "fr": "Fréquence d'interrogation des capteurs, en secondes (une minute minimum)."
+      "label": {
+        "en": "Synchronization interval (hours)",
+        "fr": "Intervalle de synchronisation (heures)",
+        "de": "Synchronisierungsintervall (Stunden)",
+        "es": "Intervalo de sincronización (horas)"
       },
       "required": false,
-      "default": 300,
-      "min": 60,
-      "max": 3600
+      "default": 6,
+      "min": 1,
+      "max": 24
+    },
+    {
+      "key": "daily_threshold_kwh",
+      "type": "number",
+      "label": {
+        "en": "Daily alert threshold (kWh)",
+        "fr": "Seuil d'alerte journalier (kWh)",
+        "de": "Tägliche Alarmschwelle (kWh)",
+        "es": "Umbral de alerta diario (kWh)"
+      },
+      "description": {
+        "en": "A day above it fires the \"Daily consumption above the threshold\" trigger. 0 disables it.",
+        "fr": "Un jour au-dessus déclenche « Consommation journalière au-dessus du seuil ». 0 le désactive.",
+        "de": "Ein Tag darüber löst „Tagesverbrauch über der Schwelle“ aus. 0 deaktiviert ihn.",
+        "es": "Un día por encima activa «Consumo diario por encima del umbral». 0 lo desactiva."
+      },
+      "placeholder": {
+        "en": "e.g. 30",
+        "fr": "ex. 30",
+        "de": "z. B. 30",
+        "es": "p. ej. 30"
+      },
+      "required": false,
+      "default": 0,
+      "min": 0,
+      "max": 1000
     }
   ],
   "actions": [
     {
-      "key": "test_weather",
-      "label": { "en": "Test the weather provider", "fr": "Tester le fournisseur météo" },
-      "timeout_seconds": 30
-    },
-    {
-      "key": "identify",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
+      "key": "sync_now",
+      "label": {
+        "en": "Synchronize now",
+        "fr": "Synchroniser maintenant",
+        "de": "Jetzt synchronisieren",
+        "es": "Sincronizar ahora"
+      },
+      "description": {
+        "en": "Read the utility now, over the number of days chosen (to import an older history).",
+        "fr": "Lit le fournisseur maintenant, sur le nombre de jours choisi (pour importer un historique plus ancien).",
+        "de": "Liest den Versorger jetzt über die gewählte Anzahl Tage (um eine ältere Historie zu importieren).",
+        "es": "Lee la compañía ahora, sobre el número de días elegido (para importar un historial más antiguo)."
+      },
+      "timeout_seconds": 120,
       "fields": [
         {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
+          "key": "days",
+          "type": "number",
+          "label": {
+            "en": "Days to read",
+            "fr": "Jours à lire",
+            "de": "Zu lesende Tage",
+            "es": "Días a leer"
+          },
+          "required": false,
+          "default": 30,
+          "min": 1,
+          "max": 365
         }
       ]
     }
   ],
   "scene_triggers": [
     {
-      "key": "motion_detected",
-      "label": { "en": "Motion detected", "fr": "Mouvement détecté" },
+      "key": "new_consumption_data",
+      "label": {
+        "en": "New consumption data",
+        "fr": "Nouvelles données de consommation",
+        "de": "Neue Verbrauchsdaten",
+        "es": "Nuevos datos de consumo"
+      },
       "description": {
-        "en": "A demo motion sensor saw a person or an animal move.",
-        "fr": "Un détecteur de démonstration a vu bouger une personne ou un animal."
+        "en": "The utility published new readings of a meter.",
+        "fr": "Le fournisseur a publié de nouveaux relevés d'un compteur.",
+        "de": "Der Versorger hat neue Zählerstände veröffentlicht.",
+        "es": "La compañía publicó nuevas lecturas de un contador."
       },
       "fields": [
         {
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Sensor", "fr": "Détecteur" }
+          "label": { "en": "Meter", "fr": "Compteur", "de": "Zähler", "es": "Contador" }
+        }
+      ],
+      "variables": [
+        {
+          "key": "meter_name",
+          "type": "string",
+          "label": {
+            "en": "Meter name",
+            "fr": "Nom du compteur",
+            "de": "Zählername",
+            "es": "Nombre del contador"
+          }
         },
         {
-          "key": "target",
-          "type": "multi_select",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" },
+          "key": "date",
+          "type": "string",
+          "label": {
+            "en": "Last complete day",
+            "fr": "Dernier jour complet",
+            "de": "Letzter vollständiger Tag",
+            "es": "Último día completo"
+          }
+        },
+        {
+          "key": "kwh",
+          "type": "number",
+          "label": {
+            "en": "Consumption of that day (kWh)",
+            "fr": "Consommation de ce jour (kWh)",
+            "de": "Verbrauch dieses Tages (kWh)",
+            "es": "Consumo de ese día (kWh)"
+          }
+        },
+        {
+          "key": "cost",
+          "type": "number",
+          "label": {
+            "en": "Cost of that day",
+            "fr": "Coût de ce jour",
+            "de": "Kosten dieses Tages",
+            "es": "Coste de ese día"
+          }
+        },
+        {
+          "key": "last_reading",
+          "type": "string",
+          "label": {
+            "en": "End of the last reading",
+            "fr": "Fin du dernier relevé",
+            "de": "Ende der letzten Ablesung",
+            "es": "Fin de la última lectura"
+          }
+        }
+      ]
+    },
+    {
+      "key": "daily_threshold_exceeded",
+      "label": {
+        "en": "Daily consumption above the threshold",
+        "fr": "Consommation journalière au-dessus du seuil",
+        "de": "Tagesverbrauch über der Schwelle",
+        "es": "Consumo diario por encima del umbral"
+      },
+      "description": {
+        "en": "A complete day exceeded the alert threshold of the configuration.",
+        "fr": "Un jour complet a dépassé le seuil d'alerte de la configuration.",
+        "de": "Ein vollständiger Tag hat die Alarmschwelle der Konfiguration überschritten.",
+        "es": "Un día completo superó el umbral de alerta de la configuración."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": { "en": "Meter", "fr": "Compteur", "de": "Zähler", "es": "Contador" }
+        }
+      ],
+      "variables": [
+        {
+          "key": "meter_name",
+          "type": "string",
+          "label": {
+            "en": "Meter name",
+            "fr": "Nom du compteur",
+            "de": "Zählername",
+            "es": "Nombre del contador"
+          }
+        },
+        {
+          "key": "date",
+          "type": "string",
+          "label": { "en": "Day", "fr": "Jour", "de": "Tag", "es": "Día" }
+        },
+        {
+          "key": "kwh",
+          "type": "number",
+          "label": {
+            "en": "Consumption (kWh)",
+            "fr": "Consommation (kWh)",
+            "de": "Verbrauch (kWh)",
+            "es": "Consumo (kWh)"
+          }
+        },
+        {
+          "key": "threshold",
+          "type": "number",
+          "label": {
+            "en": "Threshold (kWh)",
+            "fr": "Seuil (kWh)",
+            "de": "Schwelle (kWh)",
+            "es": "Umbral (kWh)"
+          }
+        }
+      ]
+    },
+    {
+      "key": "connection_lost",
+      "label": {
+        "en": "Utility connection lost",
+        "fr": "Connexion au fournisseur perdue",
+        "de": "Verbindung zum Versorger verloren",
+        "es": "Conexión con la compañía perdida"
+      },
+      "description": {
+        "en": "A synchronization failed after a successful one: authorization refused or service down.",
+        "fr": "Une synchronisation a échoué après une réussie : autorisation refusée ou service indisponible.",
+        "de": "Eine Synchronisierung ist nach einer erfolgreichen fehlgeschlagen: Autorisierung abgelehnt oder Dienst nicht erreichbar.",
+        "es": "Una sincronización falló tras una correcta: autorización rechazada o servicio no disponible."
+      },
+      "fields": [
+        {
+          "key": "reason",
+          "type": "select",
+          "label": { "en": "Reason", "fr": "Raison", "de": "Grund", "es": "Motivo" },
           "options": [
-            { "value": "person", "label": { "en": "Person", "fr": "Personne" } },
-            { "value": "animal", "label": { "en": "Animal", "fr": "Animal" } }
+            {
+              "value": "authorization",
+              "label": {
+                "en": "Authorization refused",
+                "fr": "Autorisation refusée",
+                "de": "Autorisierung abgelehnt",
+                "es": "Autorización rechazada"
+              }
+            },
+            {
+              "value": "service",
+              "label": {
+                "en": "Service unavailable",
+                "fr": "Service indisponible",
+                "de": "Dienst nicht erreichbar",
+                "es": "Servicio no disponible"
+              }
+            }
           ]
         }
       ],
       "variables": [
         {
-          "key": "target",
+          "key": "reason",
           "type": "string",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" }
+          "label": { "en": "Reason", "fr": "Raison", "de": "Grund", "es": "Motivo" }
+        },
+        {
+          "key": "message",
+          "type": "string",
+          "label": { "en": "Message", "fr": "Message", "de": "Meldung", "es": "Mensaje" }
         }
       ]
     }
   ],
   "scene_actions": [
     {
-      "key": "identify_device",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "description": {
-        "en": "Make a device signal itself (the demo light blinks).",
-        "fr": "Fait se signaler un appareil (la lampe de démonstration clignote)."
+      "key": "sync_now",
+      "label": {
+        "en": "Synchronize Green Button",
+        "fr": "Synchroniser Green Button",
+        "de": "Green Button synchronisieren",
+        "es": "Sincronizar Green Button"
       },
-      "timeout_seconds": 15,
+      "description": {
+        "en": "Read the latest readings of the utility now.",
+        "fr": "Lit maintenant les derniers relevés du fournisseur.",
+        "de": "Liest jetzt die neuesten Zählerstände des Versorgers.",
+        "es": "Lee ahora las últimas lecturas de la compañía."
+      },
+      "timeout_seconds": 120,
+      "outputs": [
+        {
+          "key": "meters",
+          "type": "number",
+          "label": {
+            "en": "Meters found",
+            "fr": "Compteurs trouvés",
+            "de": "Gefundene Zähler",
+            "es": "Contadores encontrados"
+          }
+        },
+        {
+          "key": "intervals",
+          "type": "number",
+          "label": {
+            "en": "Intervals published",
+            "fr": "Intervalles publiés",
+            "de": "Veröffentlichte Intervalle",
+            "es": "Intervalos publicados"
+          }
+        },
+        {
+          "key": "last_reading",
+          "type": "string",
+          "label": {
+            "en": "End of the last reading",
+            "fr": "Fin du dernier relevé",
+            "de": "Ende der letzten Ablesung",
+            "es": "Fin de la última lectura"
+          }
+        }
+      ]
+    },
+    {
+      "key": "get_consumption",
+      "label": {
+        "en": "Get the last day's consumption",
+        "fr": "Lire la consommation du dernier jour",
+        "de": "Verbrauch des letzten Tages lesen",
+        "es": "Leer el consumo del último día"
+      },
+      "description": {
+        "en": "Last complete day and last 7 days of a meter, for a notification or a condition.",
+        "fr": "Dernier jour complet et 7 derniers jours d'un compteur, pour une notification ou une condition.",
+        "de": "Letzter vollständiger Tag und letzte 7 Tage eines Zählers, für eine Benachrichtigung oder Bedingung.",
+        "es": "Último día completo y últimos 7 días de un contador, para una notificación o una condición."
+      },
+      "timeout_seconds": 10,
       "fields": [
         {
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
+          "label": { "en": "Meter", "fr": "Compteur", "de": "Zähler", "es": "Contador" },
+          "description": {
+            "en": "Empty: the first meter.",
+            "fr": "Vide : le premier compteur.",
+            "de": "Leer: der erste Zähler.",
+            "es": "Vacío: el primer contador."
+          }
         }
       ],
       "outputs": [
         {
-          "key": "signalled",
-          "type": "boolean",
-          "label": { "en": "Device signalled", "fr": "Appareil signalé" }
+          "key": "date",
+          "type": "string",
+          "label": { "en": "Day", "fr": "Jour", "de": "Tag", "es": "Día" }
+        },
+        {
+          "key": "kwh",
+          "type": "number",
+          "label": {
+            "en": "Consumption (kWh)",
+            "fr": "Consommation (kWh)",
+            "de": "Verbrauch (kWh)",
+            "es": "Consumo (kWh)"
+          }
+        },
+        {
+          "key": "cost",
+          "type": "number",
+          "label": { "en": "Cost", "fr": "Coût", "de": "Kosten", "es": "Coste" }
+        },
+        {
+          "key": "week_kwh",
+          "type": "number",
+          "label": {
+            "en": "Last 7 days (kWh)",
+            "fr": "7 derniers jours (kWh)",
+            "de": "Letzte 7 Tage (kWh)",
+            "es": "Últimos 7 días (kWh)"
+          }
+        },
+        {
+          "key": "last_reading",
+          "type": "string",
+          "label": {
+            "en": "End of the last reading",
+            "fr": "Fin du dernier relevé",
+            "de": "Ende der letzten Ablesung",
+            "es": "Fin de la última lectura"
+          }
         }
       ]
     }
   ],
   "widgets": [
     {
-      "key": "demo_status",
-      "label": { "en": "Demo status", "fr": "État de la démo" },
-      "description": {
-        "en": "Live temperature and plug power, plug connection and observed location.",
-        "fr": "Température et puissance en direct, connexion de la prise, position observée."
+      "key": "consumption_overview",
+      "label": {
+        "en": "Green Button usage",
+        "fr": "Consommation Green Button",
+        "de": "Green-Button-Verbrauch",
+        "es": "Consumo Green Button"
       },
-      "icon": "activity",
-      "action_timeout_seconds": 15
+      "description": {
+        "en": "Last day and last 7 days, cost, daily bars of two weeks and data freshness.",
+        "fr": "Dernier jour et 7 derniers jours, coût, barres journalières sur deux semaines, fraîcheur.",
+        "de": "Letzter Tag und letzte 7 Tage, Kosten, Tagesbalken über zwei Wochen, Aktualität.",
+        "es": "Último día y últimos 7 días, coste, barras diarias de dos semanas y actualidad."
+      },
+      "icon": "zap",
+      "settings": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": { "en": "Meter", "fr": "Compteur", "de": "Zähler", "es": "Contador" },
+          "description": {
+            "en": "Empty: the first meter.",
+            "fr": "Vide : le premier compteur.",
+            "de": "Leer: der erste Zähler.",
+            "es": "Vacío: el primer contador."
+          }
+        }
+      ],
+      "action_timeout_seconds": 120
     }
   ]
 }
