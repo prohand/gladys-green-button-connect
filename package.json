@@ -1,6 +1,6 @@
 {
   "name": "gladys-green-button-connect",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "Gladys Assistant integration importing the electricity consumption of Green Button Connect My Data utilities.",
   "type": "module",

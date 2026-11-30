@@ -10,6 +10,8 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-11-30
+
 ### Added
 
 - First version of the Green Button Connect integration, created from the Gladys JavaScript template.
@@ -30,4 +32,5 @@ the notes of the version's GitHub Release.
 
 - The example devices, the Open-Meteo weather driver and the demo scene trigger, scene action and widget of the template.
 
-[Unreleased]: https://github.com/prohand/gladys-green-button-connect/commits/main
+[Unreleased]: https://github.com/prohand/gladys-green-button-connect/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/prohand/gladys-green-button-connect/releases/tag/v1.1.0

@@ -8,8 +8,8 @@
     "de": "Importiert Ihren Stromverbrauch über Green Button (PG&E, SCE, SDG&E, Hydro One…)",
     "es": "Importa su consumo eléctrico de compañías Green Button (PG&E, SCE, SDG&E, Hydro One…)"
   },
-  "version": "1.0.0",
-  "docker_image": "ghcr.io/prohand/gladys-green-button-connect:1.0.0",
+  "version": "1.1.0",
+  "docker_image": "ghcr.io/prohand/gladys-green-button-connect:1.1.0",
   "gladys_version": ">=5.3.0",
   "cover_image": "https://raw.githubusercontent.com/prohand/gladys-green-button-connect/main/cover.png",
   "categories": ["energy"],
@@ -336,7 +336,12 @@
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Meter", "fr": "Compteur", "de": "Zähler", "es": "Contador" }
+          "label": {
+            "en": "Meter",
+            "fr": "Compteur",
+            "de": "Zähler",
+            "es": "Contador"
+          }
         }
       ],
       "variables": [
@@ -411,7 +416,12 @@
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Meter", "fr": "Compteur", "de": "Zähler", "es": "Contador" }
+          "label": {
+            "en": "Meter",
+            "fr": "Compteur",
+            "de": "Zähler",
+            "es": "Contador"
+          }
         }
       ],
       "variables": [
@@ -428,7 +438,12 @@
         {
           "key": "date",
           "type": "string",
-          "label": { "en": "Day", "fr": "Jour", "de": "Tag", "es": "Día" }
+          "label": {
+            "en": "Day",
+            "fr": "Jour",
+            "de": "Tag",
+            "es": "Día"
+          }
         },
         {
           "key": "kwh",
@@ -470,7 +485,12 @@
         {
           "key": "reason",
           "type": "select",
-          "label": { "en": "Reason", "fr": "Raison", "de": "Grund", "es": "Motivo" },
+          "label": {
+            "en": "Reason",
+            "fr": "Raison",
+            "de": "Grund",
+            "es": "Motivo"
+          },
           "options": [
             {
               "value": "authorization",
@@ -497,12 +517,22 @@
         {
           "key": "reason",
           "type": "string",
-          "label": { "en": "Reason", "fr": "Raison", "de": "Grund", "es": "Motivo" }
+          "label": {
+            "en": "Reason",
+            "fr": "Raison",
+            "de": "Grund",
+            "es": "Motivo"
+          }
         },
         {
           "key": "message",
           "type": "string",
-          "label": { "en": "Message", "fr": "Message", "de": "Meldung", "es": "Mensaje" }
+          "label": {
+            "en": "Message",
+            "fr": "Message",
+            "de": "Meldung",
+            "es": "Mensaje"
+          }
         }
       ]
     }
@@ -576,7 +606,12 @@
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Meter", "fr": "Compteur", "de": "Zähler", "es": "Contador" },
+          "label": {
+            "en": "Meter",
+            "fr": "Compteur",
+            "de": "Zähler",
+            "es": "Contador"
+          },
           "description": {
             "en": "Empty: the first meter.",
             "fr": "Vide : le premier compteur.",
@@ -589,7 +624,12 @@
         {
           "key": "date",
           "type": "string",
-          "label": { "en": "Day", "fr": "Jour", "de": "Tag", "es": "Día" }
+          "label": {
+            "en": "Day",
+            "fr": "Jour",
+            "de": "Tag",
+            "es": "Día"
+          }
         },
         {
           "key": "kwh",
@@ -604,7 +644,12 @@
         {
           "key": "cost",
           "type": "number",
-          "label": { "en": "Cost", "fr": "Coût", "de": "Kosten", "es": "Coste" }
+          "label": {
+            "en": "Cost",
+            "fr": "Coût",
+            "de": "Kosten",
+            "es": "Coste"
+          }
         },
         {
           "key": "week_kwh",
@@ -650,7 +695,12 @@
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Meter", "fr": "Compteur", "de": "Zähler", "es": "Contador" },
+          "label": {
+            "en": "Meter",
+            "fr": "Compteur",
+            "de": "Zähler",
+            "es": "Contador"
+          },
           "description": {
             "en": "Empty: the first meter.",
             "fr": "Vide : le premier compteur.",
