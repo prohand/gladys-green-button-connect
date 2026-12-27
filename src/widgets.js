@@ -11,6 +11,7 @@
 import { createLogger, WIDGET_COLORS } from '@gladysassistant/integration-sdk';
 import { resolveMeter } from './scenes.js';
 import { CONNECTION } from './sync.js';
+import { dateFormatter } from './dateFormatter.js';
 
 const logger = createLogger({ name: 'widgets' });
 
@@ -68,7 +69,7 @@ function formatDate(isoOrMs, language, withTime = false) {
     ? { dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC' }
     : { dateStyle: 'medium', timeZone: 'UTC' };
   try {
-    return new Intl.DateTimeFormat(language || 'en', options).format(date);
+    return dateFormatter(language || 'en', options).format(date);
   } catch {
     return date.toISOString().slice(0, withTime ? 16 : 10);
   }
